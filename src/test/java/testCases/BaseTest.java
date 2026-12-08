@@ -1,5 +1,13 @@
 package testCases;
 
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import org.apache.commons.io.FileUtils;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
@@ -32,6 +40,25 @@ protected static WebDriver driver;
 	@AfterMethod
     public void tearDown() {
             driver.quit();
+    }
+	
+	
+	// Utility method to capture screenshots for failed test cases
+    public static String captureScreenshot(String testName) {
+        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+        TakesScreenshot ts = (TakesScreenshot) driver;
+        File source = ts.getScreenshotAs(OutputType.FILE);
+
+        String destinationPath = System.getProperty("user.dir") 
+                + "/test-output/screenshots/" + testName + "_" + timeStamp + ".png";
+        
+        File finalDestination = new File(destinationPath);
+        try {
+            FileUtils.copyFile(source, finalDestination);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return destinationPath;
     }
 
 }
